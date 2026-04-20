@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Финплан Mini App v2</title>
+  <meta name="color-scheme" content="light dark" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root,[data-theme="light"]{
+      --text-xs:12px;--text-sm:14px;--text-base:16px;--text-lg:20px;--text-xl:28px;
+      --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;
+      --radius-sm:10px;--radius-md:14px;--radius-lg:18px;--radius-xl:24px;--radius-full:999px;
+      --bg:#f6f4ef;--surface:#fffdf8;--surface-2:#f0ece4;--border:#ddd6ca;--divider:#ece5d9;
+      --text:#1e1d19;--muted:#6f6a61;--faint:#9a9488;--inv:#fffdf8;
+      --primary:#0f766e;--primary-soft:#d7ece7;--success:#2f6f1e;--warning:#9b5b17;--danger:#a23545;
+      --shadow:0 12px 30px rgba(27,23,16,.08); --shadow-sm:0 2px 10px rgba(27,23,16,.05);
+      --font:'Manrope',system-ui,sans-serif;
+    }
+    [data-theme="dark"]{
+      --bg:#141412;--surface:#1a1a18;--surface-2:#22211f;--border:#34332f;--divider:#2c2b27;
+      --text:#eee7db;--muted:#b6ad9f;--faint:#80796d;--inv:#0f100f;
+      --primary:#58aaa2;--primary-soft:#203532;--success:#84c96a;--warning:#e0a049;--danger:#e17a8b;
+      --shadow:0 14px 36px rgba(0,0,0,.34); --shadow-sm:0 3px 12px rgba(0,0,0,.2);
+    }
+    *{box-sizing:border-box} html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:400 var(--text-base)/1.45 var(--font)}
+    body{min-height:100dvh}
+    button,input,select{font:inherit;color:inherit} button{cursor:pointer}
+    .app{max-width:1100px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 88px)}
+    .header,.section-head,.row,.toolbar,.hero-head,.split{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .header{margin-bottom:18px}.brand{display:flex;gap:12px;align-items:center}.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--primary-soft),var(--surface-2));border:1px solid color-mix(in srgb, var(--primary) 18%, var(--border));box-shadow:var(--shadow-sm)}
+    h1,h2,h3,p{margin:0}.title{font-size:var(--text-lg);font-weight:800}.subtitle{font-size:var(--text-sm);color:var(--muted)}
+    .hero{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+    .eyebrow{font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800}.big{font-size:clamp(30px,5vw,44px);font-weight:800;line-height:1;margin-top:6px}
+    .chips,.tabs-inner,.kpis,.grid{display:grid;gap:12px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}.grid.cards{grid-template-columns:repeat(12,minmax(0,1fr))}
+    .card{grid-column:span 12;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;box-shadow:var(--shadow-sm)}
+    @media(min-width:860px){.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    .kpi{padding:14px;border-radius:var(--radius-md);background:var(--surface-2);border:1px solid var(--divider)} .label{font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:800}.value{font-size:var(--text-lg);font-weight:800;margin-top:4px}
+    .chip,.pill{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:var(--radius-full);font-size:var(--text-xs);font-weight:800;border:1px solid transparent}
+    .primary{background:var(--primary-soft);color:var(--primary);border-color:color-mix(in srgb, var(--primary) 20%, transparent)} .good{background:color-mix(in srgb, var(--success) 14%, transparent);color:var(--success);border-color:color-mix(in srgb, var(--success) 18%, transparent)} .warn{background:color-mix(in srgb, var(--warning) 16%, transparent);color:var(--warning);border-color:color-mix(in srgb, var(--warning) 20%, transparent)} .bad{background:color-mix(in srgb, var(--danger) 16%, transparent);color:var(--danger);border-color:color-mix(in srgb, var(--danger) 20%, transparent)}
+    .btn,.select,.input{min-height:44px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2);padding:0 14px}.btn.primary-btn{background:var(--primary);border-color:var(--primary);color:var(--inv);font-weight:800} .btn{font-weight:700}
+    .toolbar{flex-wrap:wrap}.view{display:none}.view.active{display:block}.tabs{position:fixed;left:0;right:0;bottom:0;padding:0 16px calc(env(safe-area-inset-bottom) + 12px);background:linear-gradient(180deg,transparent, color-mix(in srgb, var(--bg) 85%, transparent) 16%, var(--bg) 44%)}
+    .tabs-inner{max-width:1100px;margin:0 auto;grid-template-columns:repeat(5,1fr);background:color-mix(in srgb, var(--surface) 88%, transparent);backdrop-filter:blur(18px);padding:6px;border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow)}
+    .tab{min-height:52px;border-radius:16px;border:0;background:transparent;color:var(--muted);font-size:var(--text-xs);font-weight:800}.tab.active{background:var(--primary-soft);color:var(--primary)}
+    .table-wrap{overflow:auto;border:1px solid var(--border);border-radius:14px}.table{width:100%;border-collapse:collapse}.table th,.table td{padding:12px 14px;border-bottom:1px solid var(--divider);white-space:nowrap;text-align:left}.table th{font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.06em;background:var(--surface-2);color:var(--muted);position:sticky;top:0}.table td.right,.table th.right{text-align:right}
+    .list{display:grid;gap:10px}.item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--divider)}.item:last-child{border-bottom:0}.item-title{font-weight:700}.item-sub{font-size:var(--text-sm);color:var(--muted)}
+    .progress{height:12px;border-radius:999px;background:var(--surface-2);border:1px solid var(--divider);overflow:hidden}.bar{height:100%;background:linear-gradient(90deg,var(--primary),color-mix(in srgb, var(--primary) 70%, white));border-radius:999px}.bar.good{background:linear-gradient(90deg,var(--success),#95d480)}.bar.warn{background:linear-gradient(90deg,var(--warning),#e4b36f)}.bar.bad{background:linear-gradient(90deg,var(--danger),#ef9aa7)}
+    .muted{color:var(--muted)} .empty{padding:16px;border-radius:14px;border:1px dashed var(--border);background:var(--surface-2)}
+    .two{display:grid;gap:12px}.three{display:grid;gap:12px}.form-grid{display:grid;gap:12px}.field{display:grid;gap:6px} .field label{font-size:var(--text-sm);color:var(--muted)}
+    @media(min-width:860px){.two{grid-template-columns:1.1fr .9fr}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.form-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    .donut{width:180px;height:180px;border-radius:50%;display:grid;place-items:center;margin:auto;background:conic-gradient(var(--primary) 0deg,var(--primary) 230deg,var(--surface-2) 230deg)} .donut-inner{width:112px;height:112px;border-radius:50%;background:var(--surface);display:grid;place-items:center;border:1px solid var(--border);text-align:center;font-weight:800}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="brand">
+      <div class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 16.5L9 11.5L12 14.5L20 6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 10V6H16" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 20H20" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <div class="title">Финплан v2</div>
+        <div class="subtitle">Mini App по вашей таблице: месяцы, сценарии, расходы, активы</div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <select id="monthSelect" class="select"></select>
+      <button id="themeBtn" class="btn">Тема</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-head">
+      <div>
+        <div class="eyebrow">Срез по месяцу</div>
+        <div class="big" id="netWorth">—</div>
+        <div class="subtitle" id="heroSub">Загрузка...</div>
+      </div>
+      <div class="chips" style="grid-auto-flow:row;justify-items:end">
+        <span id="stateIncome" class="pill good">Доход > расход</span>
+        <span id="stateCapital" class="pill primary">Капитал под контролем</span>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="label">Доход факт</div><div class="value" id="incomeFact">—</div></div>
+      <div class="kpi"><div class="label">Расход факт</div><div class="value" id="expenseFact">—</div></div>
+      <div class="kpi"><div class="label">Кошельки факт</div><div class="value" id="walletFact">—</div></div>
+      <div class="kpi"><div class="label">Долги факт</div><div class="value" id="debtFact">—</div></div>
+    </div>
+  </section>
+
+  <main>
+    <section class="view active" data-view="overview">
+      <div class="grid cards">
+        <article class="card span-8">
+          <div class="section-head"><h2>План и факт</h2><span id="monthChip" class="chip primary">—</span></div>
+          <div class="table-wrap"><table class="table"><thead><tr><th>Метрика</th><th class="right">План</th><th class="right">Факт</th><th class="right">Отклонение</th></tr></thead><tbody id="summaryBody"></tbody></table></div>
+        </article>
+        <article class="card span-4">
+          <div class="section-head"><h2>Сигналы</h2></div>
+          <div id="signals" class="list"></div>
+        </article>
+        <article class="card span-6">
+          <div class="section-head"><h2>Доходные активы</h2></div>
+          <div id="assetsList" class="list"></div>
+        </article>
+        <article class="card span-6">
+          <div class="section-head"><h2>Доходы по источникам</h2></div>
+          <div id="incomeList" class="list"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" data-view="expenses">
+      <div class="grid cards">
+        <article class="card span-8">
+          <div class="section-head"><h2>Категории расходов</h2><span class="chip warn">26 категорий</span></div>
+          <div class="table-wrap"><table class="table"><thead><tr><th>Категория</th><th class="right">План</th><th class="right">Факт</th><th class="right">Исполнение</th></tr></thead><tbody id="expenseBody"></tbody></table></div>
+        </article>
+        <article class="card span-4">
+          <div class="section-head"><h2>Структура месяца</h2></div>
+          <div class="donut" id="expenseDonut"><div class="donut-inner"><div><div id="donutPct">—</div><div class="subtitle">доля трат</div></div></div></div>
+          <div id="topExpenseList" class="list" style="margin-top:14px"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" data-view="scenario">
+      <div class="grid cards">
+        <article class="card span-12">
+          <div class="section-head"><h2>Сценарий бюджета</h2><span class="chip primary">Сохраняется локально</span></div>
+          <div class="form-grid">
+            <div class="field"><label>Доход в месяц</label><input id="salaryInput" class="input" type="number"></div>
+            <div class="field"><label>Расходы</label><input id="expenseInput" class="input" type="number"></div>
+            <div class="field"><label>Накопления</label><input id="saveInput" class="input" type="number"></div>
+            <div class="field"><label>Платежи по долгам</label><input id="debtInput" class="input" type="number"></div>
+          </div>
+          <div class="toolbar" style="margin-top:12px">
+            <button id="fillScenario" class="btn">Подставить из месяца</button>
+            <button id="calcScenario" class="btn primary-btn">Пересчитать</button>
+          </div>
+          <div class="kpis" style="margin-top:16px">
+            <div class="kpi"><div class="label">Свободный остаток</div><div class="value" id="freeCash">—</div></div>
+            <div class="kpi"><div class="label">Недельный лимит</div><div class="value" id="weekLimit">—</div></div>
+            <div class="kpi"><div class="label">Норма сбережений</div><div class="value" id="saveRate">—</div></div>
+            <div class="kpi"><div class="label">Статус</div><div class="value" id="scenarioVerdict">—</div></div>
+          </div>
+        </article>
+        <article class="card span-6"><div class="section-head"><h2>Долг</h2></div><div id="debtList" class="list"></div></article>
+        <article class="card span-6"><div class="section-head"><h2>Фонды и цели</h2></div><div id="fundsList" class="list"></div></article>
+      </div>
+    </section>
+
+    <section class="view" data-view="timeline">
+      <div class="grid cards">
+        <article class="card span-12">
+          <div class="section-head"><h2>Динамика по месяцам</h2><span class="chip primary">из data.js</span></div>
+          <div class="table-wrap"><table class="table"><thead><tr><th>Месяц</th><th class="right">Доход факт</th><th class="right">Расход факт</th><th class="right">Дельта факт</th><th class="right">Кошельки факт</th><th class="right">Долги факт</th></tr></thead><tbody id="timelineBody"></tbody></table></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" data-view="setup">
+      <div class="grid cards">
+        <article class="card span-12">
+          <div class="section-head"><h2>Как запускать</h2></div>
+          <div class="list">
+            <div class="item"><div><div class="item-title">1. Разместите HTML и data.js на HTTPS-хостинге</div><div class="item-sub">Например Vercel, Netlify или GitHub Pages.</div></div></div>
+            <div class="item"><div><div class="item-title">2. Укажите URL в @BotFather</div><div class="item-sub">Mini App откроется внутри Telegram через Web App.</div></div></div>
+            <div class="item"><div><div class="item-title">3. При желании замените data.js на живую загрузку</div><div class="item-sub">Можно перейти на Google Sheets API или собственный backend.</div></div></div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabs"><div class="tabs-inner">
+  <button class="tab active" data-target="overview">Обзор</button>
+  <button class="tab" data-target="expenses">Расходы</button>
+  <button class="tab" data-target="scenario">Сценарий</button>
+  <button class="tab" data-target="timeline">Месяцы</button>
+  <button class="tab" data-target="setup">Запуск</button>
+</div></nav>
+
+<script src="./data.js"></script>
+<script>
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
+const state = {
+  theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+  month: 2
+};
+const fmt = new Intl.NumberFormat('ru-RU', {style:'currency', currency:'RUB', maximumFractionDigits:0});
+const pct = v => Number.isFinite(v) ? Math.round(v*100) + '%' : '—';
+const money = v => Number.isFinite(v) ? fmt.format(v) : '—';
+const getMonthPoint = (arr, i) => (arr && arr[i]) ? arr[i] : {plan:null, fact:null};
+const sumFacts = (items, i) => items.reduce((s, x) => s + (getMonthPoint(x.months, i).fact || 0), 0);
+const sumPlans = (items, i) => items.reduce((s, x) => s + (getMonthPoint(x.months, i).plan || 0), 0);
+function setTheme(t){
+  state.theme = t; document.documentElement.setAttribute('data-theme', t);
+  if (tg) {
+    try { tg.setHeaderColor(t === 'dark' ? '#1a1a18' : '#0f766e'); } catch(e) {}
+    try { tg.setBackgroundColor(t === 'dark' ? '#141412' : '#f6f4ef'); } catch(e) {}
+  }
+}
+setTheme(state.theme);
+document.getElementById('themeBtn').onclick = () => setTheme(state.theme === 'dark' ? 'light' : 'dark');
+
+document.querySelectorAll('.tab').forEach(btn => btn.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelector(`[data-view="${btn.dataset.target}"]`).classList.add('active');
+});
+
+function initMonthSelect(){
+  const el = document.getElementById('monthSelect');
+  el.innerHTML = SHEET_DATA.months.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+  el.value = state.month;
+  el.onchange = () => { state.month = Number(el.value); render(); fillScenarioFromMonth(); };
+}
+
+function getTotals(i){
+  return {
+    wallets: getMonthPoint(SHEET_DATA.totals.wallets, i),
+    income: getMonthPoint(SHEET_DATA.totals.income_total, i),
+    expense: getMonthPoint(SHEET_DATA.totals.expense_total, i),
+    debt: getMonthPoint(SHEET_DATA.totals.debts_total, i),
+    delta: getMonthPoint(SHEET_DATA.totals.delta, i),
+    capital: getMonthPoint(SHEET_DATA.totals.capital, i),
+    passive: getMonthPoint(SHEET_DATA.totals.passive_income, i)
+  };
+}
+
+function renderOverview(i, t){
+  const net = (t.wallets.fact || 0) - (t.debt.fact || 0);
+  document.getElementById('netWorth').textContent = money(net);
+  document.getElementById('heroSub').textContent = `Выбран месяц: ${SHEET_DATA.months[i]}`;
+  document.getElementById('monthChip').textContent = SHEET_DATA.months[i];
+  document.getElementById('incomeFact').textContent = money(t.income.fact);
+  document.getElementById('expenseFact').textContent = money(t.expense.fact);
+  document.getElementById('walletFact').textContent = money(t.wallets.fact);
+  document.getElementById('debtFact').textContent = money(t.debt.fact);
+  const ok = (t.income.fact || 0) >= (t.expense.fact || 0);
+  const capOk = (t.capital.fact || 0) > -300000;
+  const s1 = document.getElementById('stateIncome'); s1.textContent = ok ? 'Доход перекрывает расход' : 'Расходы выше дохода'; s1.className = `pill ${ok ? 'good' : 'bad'}`;
+  const s2 = document.getElementById('stateCapital'); s2.textContent = capOk ? 'Капитал ближе к норме' : 'Капитал в минусе'; s2.className = `pill ${capOk ? 'primary' : 'warn'}`;
+
+  const summary = [
+    ['Кошельки', t.wallets.plan, t.wallets.fact],
+    ['Доходы', t.income.plan, t.income.fact],
+    ['Расходы', t.expense.plan, t.expense.fact],
+    ['Долги', t.debt.plan, t.debt.fact],
+    ['Дельта', t.delta.plan, t.delta.fact],
+    ['Денежный капитал', t.capital.plan, t.capital.fact],
+    ['Пассивный доход', t.passive.plan, t.passive.fact]
+  ];
+  document.getElementById('summaryBody').innerHTML = summary.map(([n,p,f]) => {
+    const d = (f || 0) - (p || 0); const sign = d > 0 ? '+' : '';
+    return `<tr><td>${n}</td><td class="right">${money(p)}</td><td class="right">${money(f)}</td><td class="right">${sign}${money(d)}</td></tr>`;
+  }).join('');
+
+  const cover = (t.expense.fact || 0) ? (t.income.fact || 0) / t.expense.fact : 0;
+  const debtToWallet = (t.wallets.fact || 0) ? (t.debt.fact || 0) / t.wallets.fact : 0;
+  const saveBucket = sumFacts(SHEET_DATA.assets.slice(0,5), i);
+  const saveRate = (t.income.fact || 0) ? saveBucket / t.income.fact : 0;
+  const signals = [
+    ['Покрытие расходов доходом', cover, cover >= 1 ? 'good' : 'bad'],
+    ['Долг к кошелькам', debtToWallet, debtToWallet <= 1 ? 'good' : 'warn'],
+    ['Доля накоплений в доходе', saveRate, saveRate >= .2 ? 'good' : 'warn']
+  ];
+  document.getElementById('signals').innerHTML = signals.map(([label, val, tone]) => {
+    const width = Math.max(0, Math.min(val * 100, 100));
+    return `<div><div class="item" style="padding-top:0"><div><div class="item-title">${label}</div><div class="item-sub">${pct(val)}</div></div><span class="chip ${tone}">${tone === 'good' ? 'OK' : 'Внимание'}</span></div><div class="progress"><div class="bar ${tone}" style="width:${width}%"></div></div></div>`;
+  }).join('');
+
+  document.getElementById('assetsList').innerHTML = SHEET_DATA.assets.map(a => {
+    const m = getMonthPoint(a.months, i);
+    return `<div class="item"><div><div class="item-title">${a.name}</div><div class="item-sub">План ${money(m.plan)}</div></div><strong>${money(m.fact)}</strong></div>`;
+  }).join('');
+  document.getElementById('incomeList').innerHTML = SHEET_DATA.incomes.map(a => {
+    const m = getMonthPoint(a.months, i);
+    return `<div class="item"><div><div class="item-title">${a.name}</div><div class="item-sub">План ${money(m.plan)}</div></div><strong>${money(m.fact)}</strong></div>`;
+  }).join('');
+}
+
+function renderExpenses(i, t){
+  const rows = SHEET_DATA.expenses.map(e => {
+    const m = getMonthPoint(e.months, i);
+    const ratio = (m.plan || 0) > 0 ? (m.fact || 0) / m.plan : null;
+    return {name:e.name, plan:m.plan, fact:m.fact, ratio};
+  });
+  document.getElementById('expenseBody').innerHTML = rows.map(r => `<tr><td>${r.name}</td><td class="right">${money(r.plan)}</td><td class="right">${money(r.fact)}</td><td class="right">${r.ratio == null ? '—' : pct(r.ratio)}</td></tr>`).join('');
+  const top = rows.filter(x => (x.fact || 0) > 0).sort((a,b) => (b.fact||0)-(a.fact||0)).slice(0,5);
+  document.getElementById('topExpenseList').innerHTML = top.map((r, idx) => `<div class="item"><div><div class="item-title">${idx+1}. ${r.name}</div><div class="item-sub">${r.ratio == null ? 'Без плана' : 'Исполнение ' + pct(r.ratio)}</div></div><strong>${money(r.fact)}</strong></div>`).join('') || '<div class="empty">Нет расходов за месяц.</div>';
+  const share = (t.income.fact || 0) ? (t.expense.fact || 0) / t.income.fact : 0;
+  document.getElementById('donutPct').textContent = pct(share);
+  const deg = Math.max(0, Math.min(share,1)) * 360;
+  document.getElementById('expenseDonut').style.background = `conic-gradient(var(--primary) 0deg, var(--primary) ${deg}deg, var(--surface-2) ${deg}deg)`;
+}
+
+function renderScenario(i, t){
+  document.getElementById('debtList').innerHTML = SHEET_DATA.debts.map(d => {
+    const m = getMonthPoint(d.months, i);
+    return `<div class="item"><div><div class="item-title">${d.name}</div><div class="item-sub">${d.type || 'Долг'}</div></div><strong>${money(m.fact)}</strong></div>`;
+  }).join('');
+  const fundItems = SHEET_DATA.funds.filter(f => f.name).map(f => {
+    const m = getMonthPoint(f.months, i);
+    return `<div class="item"><div><div class="item-title">${f.name}</div><div class="item-sub">План ${money(m.plan)}</div></div><strong>${money(m.fact)}</strong></div>`;
+  }).join('');
+  document.getElementById('fundsList').innerHTML = fundItems || '<div class="empty">Нет целей для показа.</div>';
+}
+
+function renderTimeline(){
+  document.getElementById('timelineBody').innerHTML = SHEET_DATA.months.map((m, i) => {
+    const t = getTotals(i);
+    return `<tr><td>${m}</td><td class="right">${money(t.income.fact)}</td><td class="right">${money(t.expense.fact)}</td><td class="right">${money(t.delta.fact)}</td><td class="right">${money(t.wallets.fact)}</td><td class="right">${money(t.debt.fact)}</td></tr>`;
+  }).join('');
+}
+
+function fillScenarioFromMonth(){
+  const i = state.month, t = getTotals(i);
+  const save = sumFacts(SHEET_DATA.assets.filter(a => ['Заплати себе','Накопительный','На спорт','Досрочное погашение кредита'].includes(a.name)), i);
+  const debtPay = sumFacts(SHEET_DATA.assets.filter(a => ['Автокредит Ежемесячный'].includes(a.name)), i) || Math.min((t.debt.fact || 0) * 0.04, 120000);
+  const saved = JSON.parse(localStorage.getItem('finplan-scenario') || 'null');
+  if (saved && saved.month === i) {
+    document.getElementById('salaryInput').value = saved.salary;
+    document.getElementById('expenseInput').value = saved.expense;
+    document.getElementById('saveInput').value = saved.save;
+    document.getElementById('debtInput').value = saved.debt;
+  } else {
+    document.getElementById('salaryInput').value = Math.round(t.income.fact || t.income.plan || 0);
+    document.getElementById('expenseInput').value = Math.round(t.expense.fact || t.expense.plan || 0);
+    document.getElementById('saveInput').value = Math.round(save || 0);
+    document.getElementById('debtInput').value = Math.round(debtPay || 0);
+  }
+  calcScenario();
+}
+function calcScenario(){
+  const salary = Number(document.getElementById('salaryInput').value) || 0;
+  const expense = Number(document.getElementById('expenseInput').value) || 0;
+  const save = Number(document.getElementById('saveInput').value) || 0;
+  const debt = Number(document.getElementById('debtInput').value) || 0;
+  const free = salary - expense - save - debt;
+  const week = free / 4.33;
+  const saveRate = salary ? save / salary : 0;
+  let verdict = 'Баланс', tone = 'good';
+  if (free < 0) { verdict = 'Минус'; tone = 'bad'; }
+  else if (saveRate >= .2) { verdict = 'Сильный план'; tone = 'good'; }
+  else if (saveRate < .1) { verdict = 'Слабые накопления'; tone = 'warn'; }
+  document.getElementById('freeCash').textContent = money(free);
+  document.getElementById('weekLimit').textContent = money(week);
+  document.getElementById('saveRate').textContent = pct(saveRate);
+  const el = document.getElementById('scenarioVerdict');
+  el.textContent = verdict; el.className = 'value'; el.style.color = tone === 'good' ? 'var(--success)' : tone === 'bad' ? 'var(--danger)' : 'var(--warning)';
+  localStorage.setItem('finplan-scenario', JSON.stringify({month: state.month, salary, expense, save, debt}));
+  if (tg?.MainButton) {
+    tg.MainButton.setText('Сохранить сценарий');
+    tg.MainButton.show();
+    tg.MainButton.onClick(() => {
+      localStorage.setItem('finplan-scenario', JSON.stringify({month: state.month, salary, expense, save, debt}));
+      try { tg.showAlert('Сценарий сохранен на этом устройстве'); } catch(e) {}
+    });
+  }
+}
+
+document.getElementById('fillScenario').onclick = fillScenarioFromMonth;
+document.getElementById('calcScenario').onclick = calcScenario;
+
+function render(){
+  const i = state.month; const t = getTotals(i);
+  renderOverview(i, t); renderExpenses(i, t); renderScenario(i, t); renderTimeline();
+}
+initMonthSelect(); render(); fillScenarioFromMonth();
+</script>
+</body>
+</html>
